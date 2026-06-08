@@ -292,6 +292,39 @@ with tab1:
                             
                         st.markdown("<br>", unsafe_allow_html=True)
                         
+                        # Display classification probability bar chart
+                        st.markdown("#### 📊 Classification Probabilities")
+                        prob_real = confidence if pred_class == "real" else (1.0 - confidence)
+                        prob_fake = confidence if pred_class == "fake" else (1.0 - confidence)
+                        
+                        import matplotlib.pyplot as plt
+                        fig, ax = plt.subplots(figsize=(6, 1.8))
+                        classes = ["FAKE", "REAL"]
+                        probs = [prob_fake * 100, prob_real * 100]
+                        colors = ["#ef4444", "#10b981"]
+                        
+                        bars = ax.barh(classes, probs, color=colors, height=0.5)
+                        ax.set_xlim(0, 100)
+                        ax.set_xlabel("Probability (%)", color="white", fontsize=10)
+                        ax.tick_params(colors="white", labelsize=10)
+                        ax.spines['bottom'].set_color((1.0, 1.0, 1.0, 0.2))
+                        ax.spines['top'].set_visible(False)
+                        ax.spines['right'].set_visible(False)
+                        ax.spines['left'].set_color((1.0, 1.0, 1.0, 0.2))
+                        ax.set_facecolor((30/255, 41/255, 59/255, 0.7))
+                        fig.patch.set_facecolor("#0f111a")
+                        
+                        for bar in bars:
+                            width = bar.get_width()
+                            ax.text(width + 2, bar.get_y() + bar.get_height()/2, f"{width:.1f}%", 
+                                    va='center', ha='left', color='white', fontweight='bold', fontsize=10)
+                                    
+                        plt.tight_layout()
+                        st.pyplot(fig)
+                        plt.close(fig)
+                        
+                        st.markdown("<br>", unsafe_allow_html=True)
+                        
                         # Side by side display of outputs
                         c1, c2 = st.columns(2)
                         with c1:
@@ -308,8 +341,9 @@ with tab1:
                     except Exception as e:
                         st.error(f"Error executing model inference: {e}")
                         
-    # Display training curves directly on Tab 1 for immediate validation
-    if st.session_state['model_trained']:
+    # Display training curves directly on Tab 1 if history exists
+    history_file = os.path.join(config.OUTPUT_DIR, "history.json")
+    if os.path.exists(history_file):
         st.markdown("---")
         st.subheader("📈 Model Training History (Loss, Accuracy, Learning Rate)")
         render_training_curves()
@@ -318,7 +352,9 @@ with tab1:
 # TAB 2: MODEL VALIDATION METRICS
 # ------------------------------------------
 with tab2:
-    if not st.session_state['model_trained']:
+    history_file = os.path.join(config.OUTPUT_DIR, "history.json")
+    summary_path = os.path.join(config.OUTPUT_DIR, "evaluation_summary.json")
+    if not os.path.exists(history_file) and not os.path.exists(summary_path):
         st.warning("⚠️ No training metrics available. Please train the model using the sidebar controls first.")
     else:
         st.subheader("📈 Scientific Performance Validation")
