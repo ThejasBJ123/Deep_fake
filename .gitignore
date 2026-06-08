@@ -1,0 +1,37 @@
+# Python Caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Datasets (Local Raw Data)
+real_and_fake_face/
+real_and_fake_face_detection/
+data/
+
+# Model Weights and Heavy Outputs
+outputs/best_model.pth
+outputs/checkpoint_*.pth
+*.pth
+*.pt
+*.h5
+
+# Editor settings
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# OS Files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
